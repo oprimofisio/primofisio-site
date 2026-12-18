@@ -239,6 +239,7 @@ function montarTriagem(modo,corpoId,progId){
   var prog=document.getElementById(progId);
   var resp={};
   var sel={crit:[],mod:[]};
+  var nenhum={crit:false,mod:false};
   var idx=0;
   function linkWA(texto){return "https://wa.me/"+WA+"?text="+encodeURIComponent(texto);}
   function rotulo(tipo){
@@ -259,7 +260,7 @@ function montarTriagem(modo,corpoId,progId){
     var acoes=document.createElement("div");acoes.className="t-acoes";
     if(modo==="remoto"&&tipo!=="presencial"){var x=document.createElement("a");x.className="t-btn sec";x.href="#triagem-clinica";x.textContent="Prefiro atendimento presencial";x.style.textDecoration="none";acoes.appendChild(x);}
     var b=document.createElement("button");b.className="t-btn sec";b.textContent="Refazer a triagem";
-    b.onclick=function(){resp={};sel={crit:[],mod:[]};idx=0;render();};
+    b.onclick=function(){resp={};sel={crit:[],mod:[]};nenhum={crit:false,mod:false};idx=0;render();};
     acoes.appendChild(b);div.appendChild(acoes);
     corpo.appendChild(div);
   }
@@ -305,12 +306,12 @@ function montarTriagem(modo,corpoId,progId){
     var box=document.createElement("div");box.className="t-opcoes";corpo.appendChild(box);
     passo.opcoes.forEach(function(op){
       var b=document.createElement("button");b.className="t-op";b.textContent=op;
-      if(passo.multi&&sel[passo.id].indexOf(op)>=0)b.classList.add("sel");
+      if(passo.multi&&(sel[passo.id].indexOf(op)>=0||(op==="Nenhum deles"&&nenhum[passo.id])))b.classList.add("sel");
       b.onclick=function(){
         if(passo.multi){
           var arr=sel[passo.id];
-          if(op==="Nenhum deles"){sel[passo.id]=[];}
-          else{var i=arr.indexOf(op);if(i>=0)arr.splice(i,1);else arr.push(op);}
+          if(op==="Nenhum deles"){sel[passo.id]=[];nenhum[passo.id]=true;}
+          else{nenhum[passo.id]=false;var i=arr.indexOf(op);if(i>=0)arr.splice(i,1);else arr.push(op);}
           render();return;
         }
         resp[passo.id]=op;idx++;render();
