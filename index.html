@@ -36,10 +36,10 @@ h1{font-family:Fraunces,serif;font-weight:600;font-size:clamp(38px,6vw,64px);lin
 .nota{font-size:13px;color:var(--suave)}
 .destaque .nota{color:#aebcae}
 section.remoto{padding:8px 0 58px}
-  section.parceiros{padding:8px 0 58px}
-  .parceiros .caixa{border-top:1px solid var(--linha);padding-top:42px}
-  .parceiros h2{font-family:Fraunces,serif;font-weight:600;font-size:clamp(26px,4vw,36px);margin:10px 0 10px}
-  .parceiros .intro{color:var(--suave);max-width:640px;margin-bottom:22px}
+section.parceiros{padding:8px 0 58px}
+.parceiros .caixa{border-top:1px solid var(--linha);padding-top:42px}
+.parceiros h2{font-family:Fraunces,serif;font-weight:600;font-size:clamp(26px,4vw,36px);margin:10px 0 10px}
+.parceiros .intro{color:var(--suave);max-width:640px;margin-bottom:22px}
 .remoto .caixa{border-top:1px solid var(--linha);padding-top:42px}
 .remoto h2{font-family:Fraunces,serif;font-weight:600;font-size:clamp(26px,4vw,36px);margin:10px 0 10px}
 .remoto .intro{color:var(--suave);max-width:640px}
@@ -49,6 +49,23 @@ section.remoto{padding:8px 0 58px}
 .passo h3{font-size:16px;margin-bottom:6px}
 .passo p{font-size:14.5px;color:var(--suave)}
 .btn{display:inline-block;text-decoration:none;font-weight:700;border-radius:999px;padding:14px 24px;background:var(--verde);color:#fff}
+.triagem{background:var(--papel);border:1px solid var(--linha);border-radius:22px;padding:28px;margin-top:6px}
+.t-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.t-titulo{font-weight:800;font-size:15px;letter-spacing:.04em}
+.t-prog{font-size:12.5px;color:var(--suave);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.t-pergunta{font-family:Fraunces,serif;font-weight:600;font-size:23px;line-height:1.2;margin:10px 0 6px}
+.t-ajuda{color:var(--suave);font-size:14.5px;margin-bottom:16px}
+.t-opcoes{display:grid;gap:10px}
+.t-op{text-align:left;font:inherit;font-weight:600;font-size:15.5px;background:var(--creme);border:1px solid var(--linha);border-radius:14px;padding:14px 16px;cursor:pointer;color:var(--tinta)}
+.t-op:hover{border-color:var(--verde)}
+.t-op.sel{background:var(--verde);color:#fff;border-color:var(--verde)}
+.t-acoes{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.t-btn{font:inherit;font-weight:700;border-radius:999px;padding:12px 22px;background:var(--verde);color:#fff;border:none;cursor:pointer}
+.t-btn.sec{background:transparent;color:var(--verde);border:1px solid var(--linha)}
+.t-resultado h3{font-family:Fraunces,serif;font-weight:600;font-size:24px;margin:8px 0 8px}
+.t-resultado p{color:var(--suave);font-size:15.5px;margin-bottom:14px}
+.t-alt{margin-top:14px;font-size:14px;color:var(--suave)}
+.t-alt a{color:var(--verde);font-weight:700}
 footer{border-top:1px solid var(--linha);padding:30px 0 44px;color:var(--suave);font-size:14px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 footer a{color:var(--verde);font-weight:600;text-decoration:none}
 @media(max-width:760px){.passos{grid-template-columns:1fr}.hero{padding-top:38px}.local{display:none}.portas{gap:10px;padding:18px 0 40px}.porta{padding:20px 14px;border-radius:16px;gap:9px}.porta h2{font-size:19px}.porta p{font-size:13px}.porta ul{font-size:12.5px;gap:5px}.porta .tag{font-size:10px;letter-spacing:.12em}.cta{padding:11px 10px;font-size:13.5px}.nota{font-size:11.5px}}
@@ -69,7 +86,7 @@ footer a{color:var(--verde);font-weight:600;text-decoration:none}
 
 <div class="portas">
   <article class="porta">
-    <div class="tag">Na clínica · Itanhaém</div>
+    <div class="tag">Clínica · Unidade Itanhaém</div>
     <h2>Agendar minha avaliação</h2>
     <p>Atendimento presencial, com avaliação completa e plano feito para o seu caso.</p>
     <ul>
@@ -104,13 +121,24 @@ footer a{color:var(--verde);font-weight:600;text-decoration:none}
       <div class="passo"><b>2</b><h3>Programa em casa</h3><p>Você recebe a conduta do dia, com vídeos e check-in de dor e evolução. A progressão avança conforme a sua resposta.</p></div>
       <div class="passo"><b>3</b><h3>Laudo do ciclo</h3><p>Ao final, você recebe o laudo do seu ciclo, assinado pelo fisioterapeuta responsável, com a sua evolução registrada.</p></div>
     </div>
-    <a class="btn" href="https://wa.me/5513992040473?text=Ol%C3%A1%2C%20Primo%20Fisio!%20Quero%20saber%20mais%20sobre%20o%20atendimento%20remoto.">Quero saber mais pelo WhatsApp</a>
+    <div class="triagem" id="triagem">
+      <div class="t-topo"><span class="t-titulo">Triagem do atendimento remoto</span><span class="t-prog" id="tProg"></span></div>
+      <div id="tCorpo"></div>
+    </div>
+    <p class="t-alt">Prefere falar direto? <a href="https://wa.me/5513992040473?text=Ol%C3%A1%2C%20Primo%20Fisio!%20Quero%20saber%20mais%20sobre%20o%20atendimento%20remoto.">Quero saber mais pelo WhatsApp</a></p>
   </div>
 </section>
 
+<section class="parceiros" id="parceiros">
+  <div class="caixa">
+    <div class="kicker">Parceiros</div>
+    <h2>Quem caminha com a Primo Fisio</h2>
+    <p class="intro">Estamos abrindo espaço para parceiros da região — profissionais, empresas e marcas que cuidam de gente como a gente. Quer construir junto?</p>
+    <a class="btn" href="https://wa.me/5513992040473?text=Ol%C3%A1%2C%20Primo%20Fisio!%20Quero%20saber%20como%20ser%20parceiro.">Quero ser parceiro</a>
+  </div>
+</section>
 
-  <section class="parceiros" id="parceiros"><div class="caixa"><div class="kicker">Parceiros</div><h2>Quem caminha com a Primo Fisio</h2><p class="intro">Estamos abrindo espaço para parceiros da região — profissionais, empresas e marcas que cuidam de gente como a gente. Quer construir junto?</p><a class="btn" href="https://wa.me/5513992040473?text=Ol%C3%A1%2C%20Primo%20Fisio!%20Quero%20saber%20como%20ser%20parceiro.">Quero ser parceiro</a></div></section>
-    <footer>
+<footer>
   <div>Responsável técnico: Dr. Marcos Dias Caria · CREFITO 466081-F<br>R. Rodolfo Amoedo, 75 — Belas Artes, Itanhaém — SP</div>
   <div>
     <a href="https://wa.me/5513992040473">(13) 99204-0473</a><br>
@@ -119,5 +147,106 @@ footer a{color:var(--verde);font-weight:600;text-decoration:none}
   </div>
 </footer>
 </div>
+<script>
+(function(){
+  var WA="5513992040473";
+  var corpo=document.getElementById("tCorpo");
+  var prog=document.getElementById("tProg");
+  var resp={};
+  var alertasSel=[];
+  function passos(){
+    var p=[
+      {id:"esp",pergunta:"Em qual especialidade você busca?",ajuda:"Escolha a que mais combina com o seu caso.",opcoes:["Ortopedia","Neuroortopedia","Ortopedia pediátrica","Melhor Idade 50+"]},
+      {id:"sit",pergunta:"O que aconteceu?",ajuda:"Conte a situação que te trouxe até aqui.",opcoes:["Pós-cirúrgico — já operei","Pré-cirúrgico — cirurgia indicada ou marcada","Lesão — quebra, torção ou trauma","Só dor — sem cirurgia e sem lesão"]}
+    ];
+    if(resp.sit&&resp.sit.indexOf("Pós-cirúrgico")===0){
+      p.push({id:"cir",pergunta:"Qual foi a cirurgia?",ajuda:"Se não estiver na lista, escolha “Outra cirurgia”.",opcoes:["Reconstrução de ligamento (ex.: LCA)","Menisco","Prótese","Artroscopia","Fratura — placa, pinos ou haste","Outra cirurgia"]});
+      p.push({id:"dias",pergunta:"Há quantos dias foi a cirurgia?",ajuda:"O tempo de pós-operatório muda o que já pode ser feito.",opcoes:["Menos de 15 dias","De 15 a 45 dias","De 46 a 90 dias","Mais de 90 dias"]});
+    }
+    p.push({id:"reg",pergunta:"Qual região do corpo?",ajuda:"Onde está o problema principal.",opcoes:["Coluna","Pescoço","Ombro","Cotovelo","Punho e mão","Quadril","Joelho","Tornozelo e pé","Outra região"]});
+    p.push({id:"alertas",pergunta:"Você apresenta algum destes sinais?",ajuda:"Pode marcar mais de um. Se não tiver nenhum, marque “Nenhum deles”.",multi:true,opcoes:["Febre","Dor que piora em vez de melhorar","Inchaço súbito ou vermelhidão","Perda de força ou de movimento","Trauma novo — queda ou batida","Secreção ou abertura da ferida","Nenhum deles"]});
+    return p;
+  }
+  var idx=0;
+  function resumo(){
+    var partes=["Especialidade: "+resp.esp,"Situação: "+resp.sit];
+    if(resp.cir)partes.push("Cirurgia: "+resp.cir);
+    if(resp.dias)partes.push("Tempo de cirurgia: "+resp.dias);
+    partes.push("Região: "+resp.reg);
+    if(alertasSel.length)partes.push("Sinais marcados: "+alertasSel.join(", "));
+    return partes.join(". ");
+  }
+  function linkWA(texto){return "https://wa.me/"+WA+"?text="+encodeURIComponent(texto);}
+  function resultado(){
+    prog.textContent="Resultado";
+    var tipo,titulo,texto,cta,msg;
+    if(alertasSel.length>0){
+      tipo="presencial";titulo="Seu caso pede avaliação presencial";
+      texto="Você marcou um sinal que precisa ser visto de perto antes de qualquer exercício em casa. Segurança primeiro: o caminho é a avaliação presencial com o fisioterapeuta.";
+      cta="Agendar minha avaliação";
+      msg="Olá, Primo Fisio! Fiz a triagem no site. "+resumo()+". A triagem indicou avaliação presencial. Quero agendar.";
+    }else if(resp.sit.indexOf("Só dor")===0){
+      tipo="remoto";titulo="Seu caminho: 100% remoto";
+      texto="Pelo que você contou, o seu caso combina com o programa guiado para fazer em casa, com acompanhamento e laudo ao fim de cada ciclo. Fale com a gente para começar.";
+      cta="Quero começar pelo WhatsApp";
+      msg="Olá, Primo Fisio! Fiz a triagem no site. "+resumo()+". A triagem indicou o programa 100% remoto. Quero saber mais.";
+    }else{
+      tipo="hibrido";titulo="Seu caminho: atendimento híbrido";
+      texto="Pelo que você contou, o seu caso combina com o cuidado parte em casa, com o programa guiado, e parte presencial, nos marcos de avaliação e liberação. Fale com a gente para montar o seu plano.";
+      cta="Falar com a Primo Fisio";
+      msg="Olá, Primo Fisio! Fiz a triagem no site. "+resumo()+". A triagem indicou o atendimento híbrido. Quero saber mais.";
+    }
+    corpo.innerHTML="";
+    var div=document.createElement("div");div.className="t-resultado";
+    var h=document.createElement("h3");h.textContent=titulo;div.appendChild(h);
+    var p=document.createElement("p");p.textContent=texto;div.appendChild(p);
+    var a=document.createElement("a");a.className="btn";a.href=linkWA(msg);a.textContent=cta;div.appendChild(a);
+    var acoes=document.createElement("div");acoes.className="t-acoes";
+    var b=document.createElement("button");b.className="t-btn sec";b.textContent="Refazer a triagem";
+    b.onclick=function(){resp={};alertasSel=[];idx=0;render();};
+    acoes.appendChild(b);div.appendChild(acoes);
+    corpo.appendChild(div);
+  }
+  function render(){
+    var p=passos();
+    if(idx>=p.length){resultado();return;}
+    var passo=p[idx];
+    prog.textContent="Passo "+(idx+1)+" de "+p.length;
+    corpo.innerHTML="";
+    var h=document.createElement("div");h.className="t-pergunta";h.textContent=passo.pergunta;corpo.appendChild(h);
+    var aj=document.createElement("div");aj.className="t-ajuda";aj.textContent=passo.ajuda;corpo.appendChild(aj);
+    var box=document.createElement("div");box.className="t-opcoes";corpo.appendChild(box);
+    passo.opcoes.forEach(function(op){
+      var b=document.createElement("button");b.className="t-op";b.textContent=op;
+      if(passo.multi&&alertasSel.indexOf(op)>=0)b.classList.add("sel");
+      b.onclick=function(){
+        if(passo.multi){
+          if(op==="Nenhum deles"){alertasSel=[];}
+          else{
+            var i=alertasSel.indexOf(op);
+            if(i>=0)alertasSel.splice(i,1);else alertasSel.push(op);
+          }
+          render();return;
+        }
+        resp[passo.id]=op;idx++;render();
+      };
+      box.appendChild(b);
+    });
+    var acoes=document.createElement("div");acoes.className="t-acoes";
+    if(passo.multi){
+      var c=document.createElement("button");c.className="t-btn";c.textContent="Ver meu resultado";
+      c.onclick=function(){idx++;render();};
+      acoes.appendChild(c);
+    }
+    if(idx>0){
+      var v=document.createElement("button");v.className="t-btn sec";v.textContent="Voltar";
+      v.onclick=function(){idx--;render();};
+      acoes.appendChild(v);
+    }
+    if(acoes.children.length)corpo.appendChild(acoes);
+  }
+  render();
+})();
+</script>
 </body>
 </html>
