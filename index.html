@@ -160,193 +160,143 @@ footer a{color:var(--verde);font-weight:600;text-decoration:none}
 </footer>
 </div>
 <script>
-(function(){
-  var WA="5513992040473";
-  var corpo=document.getElementById("tCorpo");
-  var prog=document.getElementById("tProg");
-  var resp={};
-  var alertasSel=[];
-  function passos(){
+//CORE-INICIO
+var TriagemCore=(function(){
+  function passos(r){
     var p=[
       {id:"esp",pergunta:"Em qual especialidade você busca?",ajuda:"Escolha a que mais combina com o seu caso.",opcoes:["Ortopedia","Neuroortopedia","Ortopedia pediátrica","Melhor Idade 50+"]},
       {id:"sit",pergunta:"O que aconteceu?",ajuda:"Conte a situação que te trouxe até aqui.",opcoes:["Pós-cirúrgico — já operei","Pré-cirúrgico — cirurgia indicada ou marcada","Lesão — quebra, torção ou trauma","Só dor — sem cirurgia e sem lesão"]}
     ];
-    if(resp.sit&&resp.sit.indexOf("Pós-cirúrgico")===0){
+    var pos=r.sit&&r.sit.indexOf("Pós-cirúrgico")===0;
+    var les=r.sit&&r.sit.indexOf("Lesão")===0;
+    if(pos){
       p.push({id:"cir",pergunta:"Qual foi a cirurgia?",ajuda:"Se não estiver na lista, escolha “Outra cirurgia”.",opcoes:["Reconstrução de ligamento (ex.: LCA)","Menisco","Prótese","Artroscopia","Fratura — placa, pinos ou haste","Outra cirurgia"]});
       p.push({id:"dias",pergunta:"Há quantos dias foi a cirurgia?",ajuda:"O tempo de pós-operatório muda o que já pode ser feito.",opcoes:["Menos de 15 dias","De 15 a 45 dias","De 46 a 90 dias","Mais de 90 dias"]});
+      p.push({id:"liberado",pergunta:"Você já tem liberação médica para fazer exercícios?",ajuda:"A liberação de quem operou define o que já pode começar.",opcoes:["Sim","Ainda não","Não sei"]});
+      p.push({id:"ferida",pergunta:"A ferida da cirurgia já fechou e cicatrizou por completo?",ajuda:"Ferida aberta ou com pontos muda o caminho.",opcoes:["Sim","Ainda não","Não sei"]});
     }
     p.push({id:"reg",pergunta:"Qual região do corpo?",ajuda:"Onde está o problema principal.",opcoes:["Coluna","Pescoço","Ombro","Cotovelo","Punho e mão","Quadril","Joelho","Tornozelo e pé","Outra região"]});
-    p.push({id:"alertas",pergunta:"Você apresenta algum destes sinais?",ajuda:"Pode marcar mais de um. Se não tiver nenhum, marque “Nenhum deles”.",multi:true,opcoes:["Febre","Dor que piora em vez de melhorar","Inchaço súbito ou vermelhidão","Perda de força ou de movimento","Trauma novo — queda ou batida","Secreção ou abertura da ferida","Nenhum deles"]});
+    p.push({id:"sint",pergunta:"Qual é o principal problema hoje?",ajuda:"Escolha o que mais te incomoda agora.",opcoes:["Dor","Rigidez ou travamento","Inchaço","Instabilidade ou falseio","Formigamento ou dormência","Perda de força","Limitação de movimento"]});
+    if(les){
+      p.push({id:"lesaoTempo",pergunta:"Há quanto tempo foi a lesão?",ajuda:"Lesão recente pede mais cuidado no começo.",opcoes:["Hoje ou ontem","De 2 a 7 dias","De 8 a 30 dias","Mais de 30 dias"]});
+      p.push({id:"apoio",pergunta:"Você consegue apoiar e usar a região machucada?",ajuda:"Por exemplo: pisar no chão ou segurar peso com a mão.",opcoes:["Sim, consigo","Com dor, mas consigo","Não consigo"]});
+    }else if(!pos){
+      p.push({id:"tempo",pergunta:"Há quanto tempo você está assim?",ajuda:"Dor recente e dor antiga seguem caminhos diferentes.",opcoes:["Menos de 7 dias","De 1 a 4 semanas","De 1 a 3 meses","Mais de 3 meses"]});
+    }
+    p.push({id:"inten",pergunta:"Como está a sua dor hoje, de 0 a 10?",ajuda:"0 é sem dor e 10 é a pior dor que você imagina.",opcoes:["Sem dor","Leve (1 a 3)","Moderada (4 a 6)","Forte (7 a 10)"]});
+    p.push({id:"func",pergunta:"Você consegue fazer suas atividades do dia a dia?",ajuda:"Trabalhar, cuidar da casa, se locomover, se vestir.",opcoes:["Sim, normalmente","Com dificuldade, mas consigo","Não consigo ou preciso de ajuda"]});
+    p.push({id:"crit",multi:true,pergunta:"Sinais de alerta importantes: você tem algum destes?",ajuda:"Pode marcar mais de um. Se não tiver nenhum, marque “Nenhum deles”.",opcoes:["Febre ou calafrios","Ferida com secreção, aberta, vermelha ou quente","Perda de força ou de sensibilidade que surgiu de repente","Perda de controle do xixi ou do cocô","Inchaço súbito em uma panturrilha","Dor no peito ou falta de ar","Nenhum deles"]});
+    p.push({id:"mod",multi:true,pergunta:"E destes sinais, algum acontece com você?",ajuda:"Pode marcar mais de um. Se não tiver nenhum, marque “Nenhum deles”.",opcoes:["Dor que vem piorando","Inchaço que não melhora","Travamento ou falseio frequente","Formigamento frequente","Nenhum deles"]});
     return p;
   }
-  var idx=0;
-  function resumo(){
-    var partes=["Especialidade: "+resp.esp,"Situação: "+resp.sit];
-    if(resp.cir)partes.push("Cirurgia: "+resp.cir);
-    if(resp.dias)partes.push("Tempo de cirurgia: "+resp.dias);
-    partes.push("Região: "+resp.reg);
-    if(alertasSel.length)partes.push("Sinais marcados: "+alertasSel.join(", "));
+  function decidir(r,crit,mod){
+    var sit=r.sit||"";
+    if(crit.length>0)return "presencial";
+    var pos=sit.indexOf("Pós-cirúrgico")===0;
+    var pre=sit.indexOf("Pré-cirúrgico")===0;
+    var les=sit.indexOf("Lesão")===0;
+    if(pos){
+      if(r.dias==="Menos de 15 dias"||r.ferida!=="Sim"||r.liberado!=="Sim")return "hibrido_presencial";
+      return "hibrido";
+    }
+    if(pre)return "hibrido";
+    if(les){
+      if(r.apoio==="Não consigo")return "hibrido_presencial";
+      if(r.lesaoTempo==="Hoje ou ontem"||r.lesaoTempo==="De 2 a 7 dias")return r.inten==="Forte (7 a 10)"?"hibrido_presencial":"hibrido";
+      if(mod.length>0||r.sint==="Instabilidade ou falseio"||r.sint==="Perda de força"||r.inten==="Forte (7 a 10)")return "hibrido";
+      return "remoto";
+    }
+    if(r.func==="Não consigo ou preciso de ajuda"&&r.inten==="Forte (7 a 10)")return "hibrido_presencial";
+    if(r.sint==="Formigamento ou dormência"||r.sint==="Perda de força")return "hibrido";
+    if(mod.indexOf("Formigamento frequente")>=0||mod.indexOf("Travamento ou falseio frequente")>=0)return "hibrido";
+    if(r.inten==="Forte (7 a 10)")return "hibrido";
+    if(r.func==="Não consigo ou preciso de ajuda")return "hibrido";
+    return "remoto";
+  }
+  function resumo(r,crit,mod){
+    var partes=["Especialidade: "+r.esp,"Situação: "+r.sit];
+    if(r.cir)partes.push("Cirurgia: "+r.cir);
+    if(r.dias)partes.push("Tempo de cirurgia: "+r.dias);
+    if(r.liberado)partes.push("Liberação médica para exercícios: "+r.liberado);
+    if(r.ferida)partes.push("Ferida cicatrizada: "+r.ferida);
+    partes.push("Região: "+r.reg);
+    partes.push("Principal problema: "+r.sint);
+    if(r.tempo)partes.push("Tempo do problema: "+r.tempo);
+    if(r.lesaoTempo)partes.push("Tempo da lesão: "+r.lesaoTempo);
+    if(r.apoio)partes.push("Consegue apoiar/usar a região: "+r.apoio);
+    partes.push("Dor hoje: "+r.inten);
+    partes.push("Atividades do dia a dia: "+r.func);
+    if(crit.length)partes.push("Sinais de alerta: "+crit.join(", "));
+    if(mod.length)partes.push("Outros sinais: "+mod.join(", "));
     return partes.join(". ");
   }
-  function linkWA(texto){return "https://wa.me/"+WA+"?text="+encodeURIComponent(texto);}
-  function resultado(){
-    prog.textContent="Resultado";
-    var tipo,titulo,texto,cta,msg;
-    if(alertasSel.length>0){
-      tipo="presencial";titulo="Seu caso pede avaliação presencial";
-      texto="Você marcou um sinal que precisa ser visto de perto antes de qualquer exercício em casa. Segurança primeiro: o caminho é a avaliação presencial com o fisioterapeuta.";
-      cta="Agendar minha avaliação";
-      msg="Olá, Primo Fisio! Fiz a triagem no site. "+resumo()+". A triagem indicou avaliação presencial. Quero agendar.";
-    }else if(resp.sit.indexOf("Só dor")===0){
-      tipo="remoto";titulo="Seu caminho: 100% remoto";
-      texto="Pelo que você contou, o seu caso combina com o programa guiado para fazer em casa, com acompanhamento e laudo ao fim de cada ciclo. Fale com a gente para começar.";
-      cta="Quero começar pelo WhatsApp";
-      msg="Olá, Primo Fisio! Fiz a triagem no site. "+resumo()+". A triagem indicou o programa 100% remoto. Quero saber mais.";
-    }else{
-      tipo="hibrido";titulo="Seu caminho: atendimento híbrido";
-      texto="Pelo que você contou, o seu caso combina com o cuidado parte em casa, com o programa guiado, e parte presencial, nos marcos de avaliação e liberação. Fale com a gente para montar o seu plano.";
-      cta="Falar com a Primo Fisio";
-      msg="Olá, Primo Fisio! Fiz a triagem no site. "+resumo()+". A triagem indicou o atendimento híbrido. Quero saber mais.";
-    }
-    corpo.innerHTML="";
-    var div=document.createElement("div");div.className="t-resultado";
-    var h=document.createElement("h3");h.textContent=titulo;div.appendChild(h);
-    var p=document.createElement("p");p.textContent=texto;div.appendChild(p);
-    var a=document.createElement("a");a.className="btn";a.href=linkWA(msg);a.textContent=cta;div.appendChild(a);
-    var acoes=document.createElement("div");acoes.className="t-acoes";
-    if(tipo!=="presencial"){var x=document.createElement("a");x.className="t-btn sec";x.href="#triagem-clinica";x.textContent="Prefiro atendimento presencial";x.style.textDecoration="none";acoes.appendChild(x);}
-    var b=document.createElement("button");b.className="t-btn sec";b.textContent="Refazer a triagem";
-    b.onclick=function(){resp={};alertasSel=[];idx=0;render();};
-    acoes.appendChild(b);div.appendChild(acoes);
-    corpo.appendChild(div);
-  }
-  function render(){
-    var p=passos();
-    if(idx>=p.length){resultado();return;}
-    var passo=p[idx];
-    prog.textContent="Passo "+(idx+1)+" de "+p.length;
-    corpo.innerHTML="";
-    var h=document.createElement("div");h.className="t-pergunta";h.textContent=passo.pergunta;corpo.appendChild(h);
-    var aj=document.createElement("div");aj.className="t-ajuda";aj.textContent=passo.ajuda;corpo.appendChild(aj);
-    var box=document.createElement("div");box.className="t-opcoes";corpo.appendChild(box);
-    passo.opcoes.forEach(function(op){
-      var b=document.createElement("button");b.className="t-op";b.textContent=op;
-      if(passo.multi&&alertasSel.indexOf(op)>=0)b.classList.add("sel");
-      b.onclick=function(){
-        if(passo.multi){
-          if(op==="Nenhum deles"){alertasSel=[];}
-          else{
-            var i=alertasSel.indexOf(op);
-            if(i>=0)alertasSel.splice(i,1);else alertasSel.push(op);
-          }
-          render();return;
-        }
-        resp[passo.id]=op;idx++;render();
-      };
-      box.appendChild(b);
-    });
-    var acoes=document.createElement("div");acoes.className="t-acoes";
-    if(passo.multi){
-      var c=document.createElement("button");c.className="t-btn";c.textContent="Ver meu resultado";
-      c.onclick=function(){idx++;render();};
-      acoes.appendChild(c);
-    }
-    if(idx>0){
-      var v=document.createElement("button");v.className="t-btn sec";v.textContent="Voltar";
-      v.onclick=function(){idx--;render();};
-      acoes.appendChild(v);
-    }
-    if(acoes.children.length)corpo.appendChild(acoes);
-  }
-  render();
+  return {passos:passos,decidir:decidir,resumo:resumo};
 })();
-</script>
-<script>
-(function(){
+//CORE-FIM
+function montarTriagem(modo,corpoId,progId){
   var WA="5513992040473";
-  var corpo=document.getElementById("cCorpo");
-  var prog=document.getElementById("cProg");
+  var corpo=document.getElementById(corpoId);
+  var prog=document.getElementById(progId);
   var resp={};
-  var alertasSel=[];
-  function passos(){
-    var p=[
-      {id:"esp",pergunta:"Em qual especialidade você busca?",ajuda:"Escolha a que mais combina com o seu caso.",opcoes:["Ortopedia","Neuroortopedia","Ortopedia pediátrica","Melhor Idade 50+"]},
-      {id:"sit",pergunta:"O que aconteceu?",ajuda:"Conte a situação que te trouxe até aqui.",opcoes:["Pós-cirúrgico — já operei","Pré-cirúrgico — cirurgia indicada ou marcada","Lesão — quebra, torção ou trauma","Só dor — sem cirurgia e sem lesão"]}
-    ];
-    if(resp.sit&&resp.sit.indexOf("Pós-cirúrgico")===0){
-      p.push({id:"cir",pergunta:"Qual foi a cirurgia?",ajuda:"Se não estiver na lista, escolha “Outra cirurgia”.",opcoes:["Reconstrução de ligamento (ex.: LCA)","Menisco","Prótese","Artroscopia","Fratura — placa, pinos ou haste","Outra cirurgia"]});
-      p.push({id:"dias",pergunta:"Há quantos dias foi a cirurgia?",ajuda:"O tempo de pós-operatório muda o que já pode ser feito.",opcoes:["Menos de 15 dias","De 15 a 45 dias","De 46 a 90 dias","Mais de 90 dias"]});
-    }
-    p.push({id:"reg",pergunta:"Qual região do corpo?",ajuda:"Onde está o problema principal.",opcoes:["Coluna","Pescoço","Ombro","Cotovelo","Punho e mão","Quadril","Joelho","Tornozelo e pé","Outra região"]});
-    p.push({id:"alertas",pergunta:"Você apresenta algum destes sinais?",ajuda:"Pode marcar mais de um. Se não tiver nenhum, marque “Nenhum deles”.",multi:true,opcoes:["Febre","Dor que piora em vez de melhorar","Inchaço súbito ou vermelhidão","Perda de força ou de movimento","Trauma novo — queda ou batida","Secreção ou abertura da ferida","Nenhum deles"]});
-    return p;
-  }
+  var sel={crit:[],mod:[]};
   var idx=0;
-  function resumo(){
-    var partes=["Especialidade: "+resp.esp,"Situação: "+resp.sit];
-    if(resp.cir)partes.push("Cirurgia: "+resp.cir);
-    if(resp.dias)partes.push("Tempo de cirurgia: "+resp.dias);
-    partes.push("Região: "+resp.reg);
-    if(alertasSel.length)partes.push("Sinais marcados: "+alertasSel.join(", "));
-    return partes.join(". ");
-  }
   function linkWA(texto){return "https://wa.me/"+WA+"?text="+encodeURIComponent(texto);}
-  function telaResultado(titulo,texto,cta,msg){
+  function rotulo(tipo){
+    if(tipo==="presencial")return "avaliação presencial";
+    if(tipo==="hibrido_presencial")return "começar presencial e seguir híbrido";
+    if(tipo==="hibrido")return "atendimento híbrido";
+    return "programa 100% remoto";
+  }
+  function tela(titulo,texto,cta,tipo){
     prog.textContent="Resultado";
     corpo.innerHTML="";
     var div=document.createElement("div");div.className="t-resultado";
     var h=document.createElement("h3");h.textContent=titulo;div.appendChild(h);
     var p=document.createElement("p");p.textContent=texto;div.appendChild(p);
+    var msg="Olá, Primo Fisio! Fiz a triagem "+(modo==="clinica"?"da clínica ":"")+"no site. "+TriagemCore.resumo(resp,sel.crit,sel.mod)+". A triagem indicou "+rotulo(tipo)+". Quero saber mais.";
+    if(tipo==="presencial")msg="Olá, Primo Fisio! Fiz a triagem "+(modo==="clinica"?"da clínica ":"")+"no site. "+TriagemCore.resumo(resp,sel.crit,sel.mod)+". A triagem indicou avaliação presencial. Quero agendar.";
     var a=document.createElement("a");a.className="btn";a.href=linkWA(msg);a.textContent=cta;div.appendChild(a);
     var acoes=document.createElement("div");acoes.className="t-acoes";
+    if(modo==="remoto"&&tipo!=="presencial"){var x=document.createElement("a");x.className="t-btn sec";x.href="#triagem-clinica";x.textContent="Prefiro atendimento presencial";x.style.textDecoration="none";acoes.appendChild(x);}
     var b=document.createElement("button");b.className="t-btn sec";b.textContent="Refazer a triagem";
-    b.onclick=function(){resp={};alertasSel=[];idx=0;render();};
+    b.onclick=function(){resp={};sel={crit:[],mod:[]};idx=0;render();};
     acoes.appendChild(b);div.appendChild(acoes);
     corpo.appendChild(div);
   }
-  function resultadoPresencial(){
-    telaResultado("Seu caso pede avaliação presencial",
-      "Você marcou um sinal que precisa ser visto de perto antes de qualquer exercício. Segurança primeiro: o caminho é a avaliação presencial com o fisioterapeuta, na Clínica Unidade Itanhaém.",
-      "Agendar minha avaliação",
-      "Olá, Primo Fisio! Fiz a triagem da clínica no site. "+resumo()+". A triagem indicou avaliação presencial. Quero agendar.");
+  function mostrarResultado(tipo){
+    if(tipo==="presencial"){
+      tela("Seu caso pede avaliação presencial","Você marcou um sinal de alerta importante, que precisa ser visto de perto antes de qualquer exercício. Segurança primeiro: o caminho é a avaliação presencial com o fisioterapeuta.","Agendar minha avaliação","presencial");
+    }else if(tipo==="hibrido_presencial"){
+      tela("Seu caminho: começar presencial, depois seguir em casa","Pelo que você contou, o começo precisa ser presencial — avaliação e liberação na clínica — e, depois disso, parte das condutas pode seguir em casa com o programa guiado.","Falar com a Primo Fisio","hibrido_presencial");
+    }else if(tipo==="hibrido"){
+      tela("Seu caminho: atendimento híbrido","Pelo que você contou, o seu caso combina com o cuidado parte em casa, com o programa guiado, e parte presencial, nos marcos de avaliação e liberação. Fale com a gente para montar o seu plano.","Falar com a Primo Fisio","hibrido");
+    }else{
+      tela("Seu caminho: 100% remoto","Pelo que você contou, o seu caso combina com o programa guiado para fazer em casa, com acompanhamento e laudo ao fim de cada ciclo. Fale com a gente para começar.","Quero começar pelo WhatsApp","remoto");
+    }
   }
-  function cruzamento(){
+  function cruzamento(tipo){
     prog.textContent="Última pergunta";
     corpo.innerHTML="";
     var h=document.createElement("div");h.className="t-pergunta";h.textContent="Parte do seu tratamento pode ser feita em casa";corpo.appendChild(h);
     var aj=document.createElement("div");aj.className="t-ajuda";aj.textContent="Existe a possibilidade de você fazer parte das condutas em casa, com o programa remoto guiado, e vir à clínica nos marcos de avaliação. Você tem interesse?";corpo.appendChild(aj);
     var box=document.createElement("div");box.className="t-opcoes";corpo.appendChild(box);
     var b1=document.createElement("button");b1.className="t-op";b1.textContent="Tenho interesse em fazer parte em casa";
-    b1.onclick=function(){
-      if(resp.sit.indexOf("Só dor")===0){
-        telaResultado("Você pode seguir 100% remoto",
-          "Pelo que você contou, o seu caso combina com o programa guiado para fazer em casa, com acompanhamento e laudo ao fim de cada ciclo — sem precisar vir à clínica toda semana.",
-          "Quero saber mais pelo WhatsApp",
-          "Olá, Primo Fisio! Fiz a triagem da clínica no site. "+resumo()+". Tenho interesse em fazer parte em casa: a triagem indicou o programa 100% remoto. Quero saber mais.");
-      }else{
-        telaResultado("Seu caminho: clínica + casa (híbrido)",
-          "Pelo que você contou, o seu caso combina com o cuidado parte na clínica e parte em casa, com o programa guiado — os marcos de avaliação e liberação são presenciais.",
-          "Quero saber mais pelo WhatsApp",
-          "Olá, Primo Fisio! Fiz a triagem da clínica no site. "+resumo()+". Tenho interesse em fazer parte em casa: a triagem indicou o atendimento híbrido. Quero saber mais.");
-      }
-    };
+    b1.onclick=function(){mostrarResultado(tipo);};
     box.appendChild(b1);
     var b2=document.createElement("button");b2.className="t-op";b2.textContent="Prefiro atendimento presencial";
     b2.onclick=function(){
-      telaResultado("Avaliação na clínica",
-        "Perfeito: o seu caminho é o atendimento presencial, com avaliação completa e plano feito para o seu caso, na Clínica Unidade Itanhaém (seg a sex, das 9h às 19h).",
-        "Agendar minha avaliação",
-        "Olá, Primo Fisio! Fiz a triagem da clínica no site. "+resumo()+". Prefiro atendimento presencial. Quero agendar uma avaliação.");
+      tela("Avaliação na clínica","Perfeito: o seu caminho é o atendimento presencial, com avaliação completa e plano feito para o seu caso, na Clínica Unidade Itanhaém (seg a sex, das 9h às 19h).","Agendar minha avaliação","presencial");
     };
     box.appendChild(b2);
   }
+  function fim(){
+    var tipo=TriagemCore.decidir(resp,sel.crit,sel.mod);
+    if(modo==="clinica"&&(tipo==="remoto"||tipo==="hibrido")){cruzamento(tipo);return;}
+    mostrarResultado(tipo);
+  }
   function render(){
-    var p=passos();
-    if(idx>=p.length){
-      if(alertasSel.length>0){resultadoPresencial();}
-      else{cruzamento();}
-      return;
-    }
+    var p=TriagemCore.passos(resp);
+    if(idx>=p.length){fim();return;}
     var passo=p[idx];
     prog.textContent="Passo "+(idx+1)+" de "+p.length;
     corpo.innerHTML="";
@@ -355,14 +305,12 @@ footer a{color:var(--verde);font-weight:600;text-decoration:none}
     var box=document.createElement("div");box.className="t-opcoes";corpo.appendChild(box);
     passo.opcoes.forEach(function(op){
       var b=document.createElement("button");b.className="t-op";b.textContent=op;
-      if(passo.multi&&alertasSel.indexOf(op)>=0)b.classList.add("sel");
+      if(passo.multi&&sel[passo.id].indexOf(op)>=0)b.classList.add("sel");
       b.onclick=function(){
         if(passo.multi){
-          if(op==="Nenhum deles"){alertasSel=[];}
-          else{
-            var i=alertasSel.indexOf(op);
-            if(i>=0)alertasSel.splice(i,1);else alertasSel.push(op);
-          }
+          var arr=sel[passo.id];
+          if(op==="Nenhum deles"){sel[passo.id]=[];}
+          else{var i=arr.indexOf(op);if(i>=0)arr.splice(i,1);else arr.push(op);}
           render();return;
         }
         resp[passo.id]=op;idx++;render();
@@ -371,7 +319,7 @@ footer a{color:var(--verde);font-weight:600;text-decoration:none}
     });
     var acoes=document.createElement("div");acoes.className="t-acoes";
     if(passo.multi){
-      var c=document.createElement("button");c.className="t-btn";c.textContent="Continuar";
+      var c=document.createElement("button");c.className="t-btn";c.textContent=idx>=p.length-1?"Ver meu resultado":"Continuar";
       c.onclick=function(){idx++;render();};
       acoes.appendChild(c);
     }
@@ -383,7 +331,10 @@ footer a{color:var(--verde);font-weight:600;text-decoration:none}
     if(acoes.children.length)corpo.appendChild(acoes);
   }
   render();
-})();
+}
+montarTriagem("remoto","tCorpo","tProg");
+montarTriagem("clinica","cCorpo","cProg");
+
 </script>
 </body>
 </html>
