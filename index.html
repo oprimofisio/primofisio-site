@@ -93,8 +93,8 @@ footer a{color:var(--verde);font-weight:600;text-decoration:none}
       <li>Seg a sex, das 9h às 19h</li>
       <li>R. Rodolfo Amoedo, 75 — Belas Artes</li>
     </ul>
-    <a class="cta" href="https://wa.me/5513992040473?text=Ol%C3%A1%2C%20Primo%20Fisio!%20Quero%20agendar%20uma%20avalia%C3%A7%C3%A3o%20na%20cl%C3%ADnica.">Agendar pelo WhatsApp</a>
-    <div class="nota">Nova fase da clínica a partir de 15 de janeiro de 2027.</div>
+    <a class="cta" href="#triagem-clinica">Fazer a triagem da clínica</a>
+    <div class="nota">Nova fase da clínica a partir de 15 de janeiro de 2027. Prefere ir direto? <a href="https://wa.me/5513992040473?text=Ol%C3%A1%2C%20Primo%20Fisio!%20Quero%20agendar%20uma%20avalia%C3%A7%C3%A3o%20na%20cl%C3%ADnica." style="color:inherit;font-weight:700">Agendar pelo WhatsApp</a></div>
   </article>
 
   <article class="porta destaque">
@@ -110,6 +110,18 @@ footer a{color:var(--verde);font-weight:600;text-decoration:none}
     <div class="nota">Para quem está longe — ou prefere se cuidar em casa.</div>
   </article>
 </div>
+
+<section class="remoto" id="triagem-clinica">
+  <div class="caixa">
+    <div class="kicker">Clínica · Unidade Itanhaém</div>
+    <h2>Comece pela triagem da clínica</h2>
+    <p class="intro">Conte o seu caso em toques rápidos. No fim, a triagem mostra o melhor caminho — e, quando parte do tratamento pode ser feita em casa, ela pergunta se você tem interesse no atendimento remoto.</p>
+    <div class="triagem" id="ctriagem">
+      <div class="t-topo"><span class="t-titulo">Triagem da clínica</span><span class="t-prog" id="cProg"></span></div>
+      <div id="cCorpo"></div>
+    </div>
+  </div>
+</section>
 
 <section class="remoto" id="remoto">
   <div class="caixa">
@@ -202,6 +214,7 @@ footer a{color:var(--verde);font-weight:600;text-decoration:none}
     var p=document.createElement("p");p.textContent=texto;div.appendChild(p);
     var a=document.createElement("a");a.className="btn";a.href=linkWA(msg);a.textContent=cta;div.appendChild(a);
     var acoes=document.createElement("div");acoes.className="t-acoes";
+    if(tipo!=="presencial"){var x=document.createElement("a");x.className="t-btn sec";x.href="#triagem-clinica";x.textContent="Prefiro atendimento presencial";x.style.textDecoration="none";acoes.appendChild(x);}
     var b=document.createElement("button");b.className="t-btn sec";b.textContent="Refazer a triagem";
     b.onclick=function(){resp={};alertasSel=[];idx=0;render();};
     acoes.appendChild(b);div.appendChild(acoes);
@@ -235,6 +248,130 @@ footer a{color:var(--verde);font-weight:600;text-decoration:none}
     var acoes=document.createElement("div");acoes.className="t-acoes";
     if(passo.multi){
       var c=document.createElement("button");c.className="t-btn";c.textContent="Ver meu resultado";
+      c.onclick=function(){idx++;render();};
+      acoes.appendChild(c);
+    }
+    if(idx>0){
+      var v=document.createElement("button");v.className="t-btn sec";v.textContent="Voltar";
+      v.onclick=function(){idx--;render();};
+      acoes.appendChild(v);
+    }
+    if(acoes.children.length)corpo.appendChild(acoes);
+  }
+  render();
+})();
+</script>
+<script>
+(function(){
+  var WA="5513992040473";
+  var corpo=document.getElementById("cCorpo");
+  var prog=document.getElementById("cProg");
+  var resp={};
+  var alertasSel=[];
+  function passos(){
+    var p=[
+      {id:"esp",pergunta:"Em qual especialidade você busca?",ajuda:"Escolha a que mais combina com o seu caso.",opcoes:["Ortopedia","Neuroortopedia","Ortopedia pediátrica","Melhor Idade 50+"]},
+      {id:"sit",pergunta:"O que aconteceu?",ajuda:"Conte a situação que te trouxe até aqui.",opcoes:["Pós-cirúrgico — já operei","Pré-cirúrgico — cirurgia indicada ou marcada","Lesão — quebra, torção ou trauma","Só dor — sem cirurgia e sem lesão"]}
+    ];
+    if(resp.sit&&resp.sit.indexOf("Pós-cirúrgico")===0){
+      p.push({id:"cir",pergunta:"Qual foi a cirurgia?",ajuda:"Se não estiver na lista, escolha “Outra cirurgia”.",opcoes:["Reconstrução de ligamento (ex.: LCA)","Menisco","Prótese","Artroscopia","Fratura — placa, pinos ou haste","Outra cirurgia"]});
+      p.push({id:"dias",pergunta:"Há quantos dias foi a cirurgia?",ajuda:"O tempo de pós-operatório muda o que já pode ser feito.",opcoes:["Menos de 15 dias","De 15 a 45 dias","De 46 a 90 dias","Mais de 90 dias"]});
+    }
+    p.push({id:"reg",pergunta:"Qual região do corpo?",ajuda:"Onde está o problema principal.",opcoes:["Coluna","Pescoço","Ombro","Cotovelo","Punho e mão","Quadril","Joelho","Tornozelo e pé","Outra região"]});
+    p.push({id:"alertas",pergunta:"Você apresenta algum destes sinais?",ajuda:"Pode marcar mais de um. Se não tiver nenhum, marque “Nenhum deles”.",multi:true,opcoes:["Febre","Dor que piora em vez de melhorar","Inchaço súbito ou vermelhidão","Perda de força ou de movimento","Trauma novo — queda ou batida","Secreção ou abertura da ferida","Nenhum deles"]});
+    return p;
+  }
+  var idx=0;
+  function resumo(){
+    var partes=["Especialidade: "+resp.esp,"Situação: "+resp.sit];
+    if(resp.cir)partes.push("Cirurgia: "+resp.cir);
+    if(resp.dias)partes.push("Tempo de cirurgia: "+resp.dias);
+    partes.push("Região: "+resp.reg);
+    if(alertasSel.length)partes.push("Sinais marcados: "+alertasSel.join(", "));
+    return partes.join(". ");
+  }
+  function linkWA(texto){return "https://wa.me/"+WA+"?text="+encodeURIComponent(texto);}
+  function telaResultado(titulo,texto,cta,msg){
+    prog.textContent="Resultado";
+    corpo.innerHTML="";
+    var div=document.createElement("div");div.className="t-resultado";
+    var h=document.createElement("h3");h.textContent=titulo;div.appendChild(h);
+    var p=document.createElement("p");p.textContent=texto;div.appendChild(p);
+    var a=document.createElement("a");a.className="btn";a.href=linkWA(msg);a.textContent=cta;div.appendChild(a);
+    var acoes=document.createElement("div");acoes.className="t-acoes";
+    var b=document.createElement("button");b.className="t-btn sec";b.textContent="Refazer a triagem";
+    b.onclick=function(){resp={};alertasSel=[];idx=0;render();};
+    acoes.appendChild(b);div.appendChild(acoes);
+    corpo.appendChild(div);
+  }
+  function resultadoPresencial(){
+    telaResultado("Seu caso pede avaliação presencial",
+      "Você marcou um sinal que precisa ser visto de perto antes de qualquer exercício. Segurança primeiro: o caminho é a avaliação presencial com o fisioterapeuta, na Clínica Unidade Itanhaém.",
+      "Agendar minha avaliação",
+      "Olá, Primo Fisio! Fiz a triagem da clínica no site. "+resumo()+". A triagem indicou avaliação presencial. Quero agendar.");
+  }
+  function cruzamento(){
+    prog.textContent="Última pergunta";
+    corpo.innerHTML="";
+    var h=document.createElement("div");h.className="t-pergunta";h.textContent="Parte do seu tratamento pode ser feita em casa";corpo.appendChild(h);
+    var aj=document.createElement("div");aj.className="t-ajuda";aj.textContent="Existe a possibilidade de você fazer parte das condutas em casa, com o programa remoto guiado, e vir à clínica nos marcos de avaliação. Você tem interesse?";corpo.appendChild(aj);
+    var box=document.createElement("div");box.className="t-opcoes";corpo.appendChild(box);
+    var b1=document.createElement("button");b1.className="t-op";b1.textContent="Tenho interesse em fazer parte em casa";
+    b1.onclick=function(){
+      if(resp.sit.indexOf("Só dor")===0){
+        telaResultado("Você pode seguir 100% remoto",
+          "Pelo que você contou, o seu caso combina com o programa guiado para fazer em casa, com acompanhamento e laudo ao fim de cada ciclo — sem precisar vir à clínica toda semana.",
+          "Quero saber mais pelo WhatsApp",
+          "Olá, Primo Fisio! Fiz a triagem da clínica no site. "+resumo()+". Tenho interesse em fazer parte em casa: a triagem indicou o programa 100% remoto. Quero saber mais.");
+      }else{
+        telaResultado("Seu caminho: clínica + casa (híbrido)",
+          "Pelo que você contou, o seu caso combina com o cuidado parte na clínica e parte em casa, com o programa guiado — os marcos de avaliação e liberação são presenciais.",
+          "Quero saber mais pelo WhatsApp",
+          "Olá, Primo Fisio! Fiz a triagem da clínica no site. "+resumo()+". Tenho interesse em fazer parte em casa: a triagem indicou o atendimento híbrido. Quero saber mais.");
+      }
+    };
+    box.appendChild(b1);
+    var b2=document.createElement("button");b2.className="t-op";b2.textContent="Prefiro atendimento presencial";
+    b2.onclick=function(){
+      telaResultado("Avaliação na clínica",
+        "Perfeito: o seu caminho é o atendimento presencial, com avaliação completa e plano feito para o seu caso, na Clínica Unidade Itanhaém (seg a sex, das 9h às 19h).",
+        "Agendar minha avaliação",
+        "Olá, Primo Fisio! Fiz a triagem da clínica no site. "+resumo()+". Prefiro atendimento presencial. Quero agendar uma avaliação.");
+    };
+    box.appendChild(b2);
+  }
+  function render(){
+    var p=passos();
+    if(idx>=p.length){
+      if(alertasSel.length>0){resultadoPresencial();}
+      else{cruzamento();}
+      return;
+    }
+    var passo=p[idx];
+    prog.textContent="Passo "+(idx+1)+" de "+p.length;
+    corpo.innerHTML="";
+    var h=document.createElement("div");h.className="t-pergunta";h.textContent=passo.pergunta;corpo.appendChild(h);
+    var aj=document.createElement("div");aj.className="t-ajuda";aj.textContent=passo.ajuda;corpo.appendChild(aj);
+    var box=document.createElement("div");box.className="t-opcoes";corpo.appendChild(box);
+    passo.opcoes.forEach(function(op){
+      var b=document.createElement("button");b.className="t-op";b.textContent=op;
+      if(passo.multi&&alertasSel.indexOf(op)>=0)b.classList.add("sel");
+      b.onclick=function(){
+        if(passo.multi){
+          if(op==="Nenhum deles"){alertasSel=[];}
+          else{
+            var i=alertasSel.indexOf(op);
+            if(i>=0)alertasSel.splice(i,1);else alertasSel.push(op);
+          }
+          render();return;
+        }
+        resp[passo.id]=op;idx++;render();
+      };
+      box.appendChild(b);
+    });
+    var acoes=document.createElement("div");acoes.className="t-acoes";
+    if(passo.multi){
+      var c=document.createElement("button");c.className="t-btn";c.textContent="Continuar";
       c.onclick=function(){idx++;render();};
       acoes.appendChild(c);
     }
